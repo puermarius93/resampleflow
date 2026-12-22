@@ -23,7 +23,7 @@
       list(ok=TRUE,value=v,warnings=warnings)
     },warning=function(w){warnings <<- c(warnings,conditionMessage(w)); invokeRestart('muffleWarning')}),error=function(e) list(ok=FALSE,error=conditionMessage(e),warnings=warnings))
   })
-  ans$id <- as.integer(i); ans$signature <- cfg$signature
+  ans$worker_peak_mb <- .bf_rss(); ans$id <- as.integer(i); ans$signature <- cfg$signature
   .bf_write(ans,f); invisible(NULL)
 }
 .bf_config <- function(path) {
@@ -45,9 +45,10 @@
     if(!all(vapply(vals,function(v) length(v)==length(vals[[1]])&&identical(names(v),names(vals[[1]])),logical(1)))) stop('Inconsistent statistic output')
     mat <- do.call(rbind,vals)
   }
-  structure(list(t=mat,R=cfg$R,completed=sum(done),valid=sum(ok),failed=sum(done & !ok),errors=rows[done & !ok],warnings=lapply(rows[done],`[[`,'warnings'),checkpoint=path),class='resampleflow')
+  structure(list(t=mat,R=cfg$R,completed=sum(done),valid=sum(ok),failed=sum(done & !ok),errors=rows[done & !ok],warnings=lapply(rows[done],`[[`,'warnings'),checkpoint=path,worker_peak_mb=vapply(rows[done],function(x) if(is.null(x$worker_peak_mb)) NA_real_ else x$worker_peak_mb,numeric(1))),class='resampleflow')
 }
 resampleflow <- function(data, statistic, R=1000L, workers=1L, seed=123L, strata=NULL, checkpoint=tempfile('resampleflow-'), packages=character(), exports=list()) {
+  if(identical(workers,'auto')) workers <- resampleflow_plan(data,statistic,R=R,seed=seed,strata=strata,packages=packages,exports=exports,pilot=max(2L,min(12L,R)))$workers
   stopifnot(is.function(statistic),length(R)==1L,is.finite(R),R>=1,R==as.integer(R),length(seed)==1L,is.finite(seed),seed==as.integer(seed),is.list(exports))
   n <- NROW(data); stopifnot(n>0)
   if(!is.null(strata)) stopifnot(length(strata)==n,!anyNA(strata))
@@ -78,7 +79,9 @@ resampleflow_resume <- function(checkpoint,workers=1L) {
     get('.bf_task', envir=ns)(i, get('cfg', .GlobalEnv), get('path', .GlobalEnv))
   }
   environment(worker) <- baseenv()
-  parallel::parLapplyLB(cl,ids,worker,chunk.size=1L)
+  for(batch in split(ids,ceiling(seq_along(ids)/max(1L,2L*workers)))) {
+    parallel::parLapplyLB(cl,batch,worker,chunk.size=1L)
+  }
   .bf_collect(cfg,path)
 }
 resampleflow_status <- function(checkpoint) .bf_collect(.bf_config(checkpoint),checkpoint)
@@ -91,4 +94,20 @@ confint.resampleflow <- function(object,parm,level=.95,...) {
 }
 resampleflow_benchmark <- function(data,statistic,R=20L,workers=c(1L,2L),seed=123L,...) {
   do.call(rbind,lapply(workers,function(w){p <- tempfile('bf-pilot-'); on.exit(unlink(p,recursive=TRUE),add=TRUE); tm <- system.time(x <- resampleflow(data,statistic,R=R,workers=w,seed=seed,checkpoint=p,...)); data.frame(workers=w,seconds=unname(tm['elapsed']),valid=x$valid,failed=x$failed)}))
+}
+
+# Sample process RSS after each statistic; not a true peak measurement.
+.bf_rss <- function() tryCatch(as.numeric(ps::ps_memory_info()[['rss']])/1024^2,error=function(e) NA_real_)
+
+resampleflow_recover <- function(checkpoint, workers=1L, unlock=FALSE) {
+  path <- normalizePath(checkpoint,mustWork=TRUE)
+  cfg <- .bf_config(path)
+  lock <- file.path(path,'.running')
+  if(dir.exists(lock)) {
+    if(!isTRUE(unlock)) stop('Run locked; verify all original processes have stopped before unlock=TRUE')
+    unlink(lock,recursive=TRUE)
+  }
+  # Validate existing checkpoints; never silently replace corrupt or failed attempts.
+  .bf_collect(cfg,path)
+  resampleflow_resume(path,workers)
 }
