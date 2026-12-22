@@ -2,3 +2,5 @@
 ^LICENSE\.md$
 ^RELEASE\.md$
 ^\.gitignore$
+^benchmarks$
+^benchmark-results\.csv$
