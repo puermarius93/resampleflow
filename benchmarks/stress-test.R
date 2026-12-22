@@ -324,3 +324,4 @@ local({
   cat("\nALL EXTENDED TESTS PASSED\n")
 
 })
+# Revalidate after complete source integration
