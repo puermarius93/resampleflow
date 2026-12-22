@@ -1,5 +1,27 @@
 library(resampleflow)
 
+cat("Installed version:",
+    as.character(packageVersion("resampleflow")), "\n")
+
+required <- c(
+  "resampleflow",
+  "resampleflow_resume",
+  "resampleflow_status",
+  "resampleflow_benchmark",
+  "resampleflow_plan",
+  "resampleflow_validate",
+  "resampleflow_recover"
+)
+
+available <- getNamespaceExports("resampleflow")
+
+print(data.frame(
+  Function = required,
+  Exported = required %in% available
+))
+
+stopifnot(all(required %in% available))
+
 local({
 
   root <- tempfile("rf-stress-")
