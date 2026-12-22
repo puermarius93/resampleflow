@@ -9,7 +9,16 @@ resampleflow_plan <- function(data, statistic, R=1000L, candidates=c(1L,2L,4L),
   cap <- as.integer(parallelly::availableCores())
   candidates <- sort(unique(candidates[candidates<=cap & candidates<=pilot & candidates<=R]))
   if(!length(candidates)) stop('No eligible worker counts')
-  if(is.null(memory_mb)) memory_mb <- as.numeric(ps::ps_system_memory()[['available']])/1024^2
+  if (is.null(memory_mb)) {
+  memory_mb <- as.numeric(
+    ps::ps_system_memory()[["avail"]]
+  ) / 1024^2
+
+  if (length(memory_mb) != 1L ||
+      !is.finite(memory_mb)) {
+    stop("Cannot determine available system memory")
+  }
+}
   stopifnot(length(memory_mb)==1L, is.finite(memory_mb), memory_mb>reserve_mb)
   # Object size is only a lower-bound proxy; user should budget model allocations.
   proxy <- as.numeric(utils::object.size(list(data,statistic,exports)))/1024^2
