@@ -1,0 +1,4 @@
+export(resampleflow,resampleflow_resume,resampleflow_status,resampleflow_benchmark)
+S3method(print,resampleflow)
+S3method(confint,resampleflow)
+importFrom(stats,confint)
