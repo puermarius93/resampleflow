@@ -1,11 +1,20 @@
 Package: resampleflow
 Type: Package
-Title: Restartable Parallel Bootstrap Computation
+Title: Reproducible and Restartable Parallel Bootstrap Computation
 Version: 0.1.0
-Authors@R: person("Mario", "Postiglione", email = "puermarius93@gmail.com", role = c("aut", "cre"))
-Description: Runs user-defined bootstrap statistics with deterministic random streams,
-    socket workers, atomic checkpoints and explicit failure reporting.
+Authors@R: person("Mario", "Postiglione",
+    email = "puermarius93@gmail.com",
+    role = c("aut", "cre", "cph"))
+Description: Provides infrastructure for ordinary and stratified
+    nonparametric bootstrap computation using user-defined statistics.
+    Supports reproducible random number streams, parallel execution
+    using socket clusters, persistent checkpoints, recovery of
+    interrupted computations, explicit failure reporting, and
+    percentile confidence intervals. Includes benchmarking tools
+    for comparing parallel worker configurations.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
 Imports: parallel, digest, stats
+URL: https://github.com/puermarius93/resampleflow
+BugReports: https://github.com/puermarius93/resampleflow/issues
