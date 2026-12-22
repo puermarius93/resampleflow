@@ -1,7 +1,7 @@
 Package: resampleflow
 Type: Package
 Title: Reproducible and Restartable Parallel Bootstrap Computation
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: person("Mario", "Postiglione",
     email = "puermarius93@gmail.com",
     role = c("aut", "cre", "cph"))
