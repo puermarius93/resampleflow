@@ -1,12 +1,12 @@
 name: resampleflow - Package Validation
 
-run-name: resampleflow | CRAN readiness checks
+run-name: resampleflow | Development validation
 
 on:
   push:
-    branches: [main]
+    branches: [main, development]
   pull_request:
-    branches: [main]
+    branches: [main, development]
   workflow_dispatch:
 
 permissions:
