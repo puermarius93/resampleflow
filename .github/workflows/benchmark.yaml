@@ -3,6 +3,8 @@ name: resampleflow - Scientific Benchmark
 run-name: resampleflow | Performance benchmark
 
 on:
+  push:
+    branches: [development]
   workflow_dispatch:
 
 permissions:
