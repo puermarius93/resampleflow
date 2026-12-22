@@ -18,3 +18,8 @@ Depends: R (>= 4.1.0)
 Imports: parallel, digest, stats
 URL: https://github.com/puermarius93/resampleflow
 BugReports: https://github.com/puermarius93/resampleflow/issues
+Imports:
+    digest,
+    parallel,
+    parallelly,
+    stats
