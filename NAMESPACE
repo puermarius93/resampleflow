@@ -1,4 +1,12 @@
-export(resampleflow,resampleflow_resume,resampleflow_status,resampleflow_benchmark)
+export(resampleflow)
+export(resampleflow_resume)
+export(resampleflow_status)
+export(resampleflow_benchmark)
+export(resampleflow_plan)
+export(resampleflow_validate)
+export(resampleflow_recover)
+
 S3method(print,resampleflow)
 S3method(confint,resampleflow)
+
 importFrom(stats,confint)
