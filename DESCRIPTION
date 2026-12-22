@@ -21,6 +21,7 @@ Imports:
     digest,
     parallel,
     parallelly,
+    ps,
     stats
 URL: https://github.com/puermarius93/resampleflow
 BugReports: https://github.com/puermarius93/resampleflow/issues
